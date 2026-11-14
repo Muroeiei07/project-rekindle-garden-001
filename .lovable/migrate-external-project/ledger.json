@@ -40,8 +40,8 @@
       "capability": "auth-linking",
       "source": "original user IDs -> new auth IDs",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Claim function verified in SQL; end-to-end check needs a real imported user signing in with Google"
+      "status": "verified",
+      "next_action": "Real Google sign-in claimed a test old account (habits, categories, notes, goal, profile moved; different email did not claim). Both email-confirm paths re-tested in DB with history intact. Open question: 36 history rows were removed by single-entry deletes from the app right after the real test sign-in; cause not reproduced, no page deletes on load."
     },
     {
       "capability": "authorization",

@@ -377,3 +377,37 @@ export function useDeleteGoal() {
     onError: (e: Error) => toast.error("ลบเป้าหมายไม่สำเร็จ", { description: e.message }),
   });
 }
+
+/** Records completed goal periods; existing rows for the same period are left untouched. */
+export function useRecordAchievements() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (rows: { goal_id: string; period_start: string; period_end: string; score: number }[]) => {
+      if (rows.length === 0) return;
+      const user_id = await currentUserId();
+      const { error } = await supabase
+        .from("goal_achievements")
+        .upsert(rows.map((r) => ({ ...r, user_id })), { onConflict: "goal_id,period_start", ignoreDuplicates: true });
+      fail(error);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.achievements }),
+  });
+}
+
+/** Bulk upsert of historical logs (backup import). One row per habit per day. */
+export function useImportLogs() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (rows: { habit_id: string; log_date: string; value: number; note: string | null }[]) => {
+      const user_id = await currentUserId();
+      for (let i = 0; i < rows.length; i += 500) {
+        const chunk = rows.slice(i, i + 500).map((r) => ({ ...r, user_id }));
+        const { error } = await supabase.from("habit_logs").upsert(chunk, { onConflict: "habit_id,log_date" });
+        fail(error);
+      }
+      return rows.length;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.logs }),
+    onError: (e: Error) => toast.error("นำเข้าไม่สำเร็จ", { description: e.message }),
+  });
+}

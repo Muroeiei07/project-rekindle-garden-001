@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794648208495,
+      "tag": "0000_life_tracker_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794648257118,
+      "tag": "0001_legacy_user_claim",
+      "breakpoints": true
+    }
+  ]
+}

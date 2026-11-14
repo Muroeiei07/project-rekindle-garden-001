@@ -1,0 +1,18 @@
+{
+  "source": "code-archive (screenshot-exact-match-main.zip, a Lovable TanStack Start app on its own Lovable Cloud backend)",
+  "capabilities": [
+    {"capability": "code", "source": "src/ (routes /, /auth, /dashboard, /tracker; app components; scoring/insights libs)", "outcome": "migrate", "status": "pending", "next_action": "Copy app source into project"},
+    {"capability": "missing-source-pages", "source": "nav links to /calendar /statistics /report /yearly /goals /habits /settings with no route files in source", "outcome": "report", "status": "pending", "next_action": "Confirm with user whether to build these pages"},
+    {"capability": "schema", "source": "drizzle/migrations/0000_life_tracker_schema.sql (7 tables, enums, RLS, score trigger, new-user seed trigger)", "outcome": "migrate", "status": "pending", "next_action": "Apply schema to Lovable Cloud"},
+    {"capability": "records", "source": "old Lovable Cloud database (no export attached)", "outcome": "migrate", "status": "pending", "next_action": "Request CSV exports of app tables after preview"},
+    {"capability": "auth-identities", "source": "Google sign-in via Lovable managed OAuth (no password users)", "outcome": "migrate", "status": "pending", "next_action": "Enable Google sign-in; request users export (id, email)"},
+    {"capability": "auth-linking", "source": "original user IDs -> new auth IDs", "outcome": "migrate", "status": "pending", "next_action": "Server-side claim of imported rows on verified-email Google sign-in"},
+    {"capability": "authorization", "source": "RLS auth.uid() = user_id on all tables", "outcome": "migrate", "status": "pending", "next_action": "Recreate policies and grants"},
+    {"capability": "storage", "source": "none detected", "outcome": "none", "status": "verified", "next_action": ""},
+    {"capability": "external-providers", "source": "none (no Stripe/email/AI calls)", "outcome": "none", "status": "verified", "next_action": ""},
+    {"capability": "public-endpoints-webhooks-schedules", "source": "none (cron-auth.ts is unused generated helper)", "outcome": "none", "status": "verified", "next_action": ""},
+    {"capability": "secrets", "source": ".env held only old backend platform values", "outcome": "replace", "status": "pending", "next_action": "New Cloud backend provides its own values"},
+    {"capability": "cutover", "source": "old published app", "outcome": "report", "status": "pending", "next_action": "Publish new app after data import"},
+    {"capability": "verification", "source": "build, routes, sign-in, CRUD", "outcome": "verify", "status": "pending", "next_action": "Run tests and browser checks"}
+  ]
+}

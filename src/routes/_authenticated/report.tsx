@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/report")({
 });
 
 function DeltaText({ now, prev }: { now: number | null; prev: number | null }) {
-  if (now === null || prev === null) return <span className="text-muted-foreground">–</span>;
+  if (now === null || prev === null) return null;
   const d = Math.round((now - prev) * 10) / 10;
   return (
     <span className={cn("inline-flex items-center gap-0.5 text-xs font-medium", d >= 0 ? "text-success" : "text-destructive")}>
@@ -113,7 +113,7 @@ function ReportPage() {
         }
       />
 
-      <section className="surface-card animate-rise grid gap-6 p-5 md:grid-cols-[auto,1fr] md:items-center">
+      <section className="surface-card animate-rise grid gap-6 p-5 md:grid-cols-[auto_1fr] md:items-center">
         <div className="flex justify-center"><ScoreRing score={view.avg} label="เฉลี่ยทั้งเดือน" /></div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div>

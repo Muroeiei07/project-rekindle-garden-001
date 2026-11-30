@@ -47,3 +47,18 @@ sign-in, allow your Vercel domain as an authentication redirect URL in Lovable
 Cloud. Redeploy after changing build settings or environment variables.
 
 Lovable deployments continue to use the platform's own deployment preset.
+
+### Root URL troubleshooting
+
+The public home is `src/routes/index.tsx`: `createFileRoute("/")` renders
+`Landing`. Its parent is `__root`, not the authenticated layout, so opening
+`/` does not run the sign-in guard. There is no `App.tsx`, `<Routes>` block,
+`BrowserRouter`, or configured basename. The router uses the generated route
+tree in `src/router.tsx`.
+
+If Vercel alone shows the app's 404 at `/`, inspect the failing deployment's
+requested URL and deployed commit before changing the route tree. Confirm
+that the deployment includes Nitro's `.vercel/output/config.json` and server
+functions, not just static assets, and that no dashboard rewrite changes `/`
+to `/index.html`. The local routing tests and browser refresh verify the
+source route; they do not verify a separate Vercel deployment.

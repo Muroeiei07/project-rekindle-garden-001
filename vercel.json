@@ -4,3 +4,8 @@
   "buildCommand": "bun run build",
   "outputDirectory": ".vercel/output/static"
 }
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

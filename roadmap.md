@@ -5,3 +5,9 @@
 - [x] Build missing pages: Calendar, Statistics, Monthly Report, Yearly, Goals, Habit Management, Settings
 - [x] Verify signed-in flows in browser (log, edit habit, goals, settings, export)
 - [ ] Import existing records + users — blocked: waiting on user's CSV exports
+
+## Vercel deployment
+
+- [x] Configure Vercel server output instead of SPA fallback rewrites
+- [x] Check root routing and add direct-route regression coverage
+- [x] Verify signed-in and signed-out route refreshes locally; all 11 routing tests pass

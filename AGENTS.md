@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 
+- Deploy with Nitro's Vercel preset outside Lovable and preserve server routing; never add SPA index.html rewrites. Why: TanStack Start needs its server handler for direct links, refreshes, and server functions.
 - Data access lives in `src/hooks/use-tracker-data.ts` (TanStack Query + browser Supabase client under RLS); pages compute stats with pure helpers in `src/lib/` (scoring, insights, goal-periods, backup). Why: keeps every page's numbers consistent and unit-testable.
 - Habit log scores are computed by the `compute_log_score` database trigger; the UI's `computeScore` only previews it. Why: one source of truth for scoring.
 - Imported accounts from the previous app live in `public.legacy_users` (service-role only) and are reclaimed by auth triggers via `claim_legacy_user` when a verified email matches. Why: the old user IDs cannot be reused as auth IDs, and access must require verified email ownership.

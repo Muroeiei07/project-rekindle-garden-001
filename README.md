@@ -27,3 +27,23 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+## Deploy to Vercel
+
+Import the repository with its root as the project directory. The root
+`vercel.json` selects the build command and static output directory; Nitro's
+Vercel preset also generates `.vercel/output/config.json` and server functions
+so direct links and refreshes reach TanStack Start with their original path.
+
+Remove any previous dashboard overrides for the framework, build command, or
+output directory, and remove catch-all rewrites to `/index.html`. This is a
+TanStack Start app, not a React Router SPA; serving an index file for every URL
+bypasses the server router. There is no `App.tsx`, custom base path, or basename.
+
+Set the app's existing `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and
+`VITE_SUPABASE_PROJECT_ID` environment variables in Vercel using the values
+from your local configuration. Do not commit private credentials. For Google
+sign-in, allow your Vercel domain as an authentication redirect URL in Lovable
+Cloud. Redeploy after changing build settings or environment variables.
+
+Lovable deployments continue to use the platform's own deployment preset.

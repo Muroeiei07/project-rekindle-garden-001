@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -19,16 +20,19 @@ import { formatNumber, formatPct } from "@/lib/habit-meta";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Dashboard | MY LIFE TRACKER PRO" },
-      { name: "description", content: "ภาพรวมคะแนนวันนี้ เดือนนี้ ปีนี้ และ Streak ของคุณ" },
+      { name: "description", content: tr("ภาพรวมคะแนนวันนี้ เดือนนี้ ปีนี้ และ Streak ของคุณ") },
       { property: "og:title", content: "Dashboard | MY LIFE TRACKER PRO" },
-      { property: "og:description", content: "ภาพรวมคะแนนวันนี้ เดือนนี้ ปีนี้ และ Streak ของคุณ" },
+      { property: "og:description", content: tr("ภาพรวมคะแนนวันนี้ เดือนนี้ ปีนี้ และ Streak ของคุณ") },
     ],
   }),
   component: Dashboard,
 });
 
 function Dashboard() {
+  useLanguage();
   const { data, isLoading, error, refetch } = useTrackerData();
 
   const s = useMemo(() => {
@@ -63,7 +67,7 @@ function Dashboard() {
       last30,
       insights: buildInsights(ctx, habits, today).slice(0, 4),
     };
-  }, [data]);
+  }, [data, getLanguage()]);
 
   if (isLoading) return <PageLoading />;
   if (error || !data || !s) return <ErrorState error={error} onRetry={refetch} />;
@@ -72,28 +76,28 @@ function Dashboard() {
   return (
     <div>
       <PageHeader
-        title={name ? `สวัสดี ${name}` : "ภาพรวมชีวิต"}
+        title={name ? tr("สวัสดี {0}", [name]) : tr("ภาพรวมชีวิต")}
         description={formatThaiDate(data.today, { weekday: true })}
-        actions={<Button asChild><Link to="/tracker"><CalendarCheck2 /> บันทึกวันนี้</Link></Button>}
+        actions={<Button asChild><Link to="/tracker"><CalendarCheck2 /> {tr("บันทึกวันนี้", [])}</Link></Button>}
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard emphasis label="คะแนนวันนี้" value={formatPct(s.todayStat.score)} hint={s.todayStat.score === null ? "ยังไม่ได้บันทึกวันนี้" : "แตะเพื่อแก้ไข"} icon={Sparkles} to="/tracker" />
-        <StatCard label="เฉลี่ยเดือนนี้" value={formatPct(s.monthAvg)} hint="ดูรายงานรายเดือน" icon={CalendarDays} to="/report" />
-        <StatCard label="เฉลี่ยปีนี้" value={formatPct(s.yearAvg)} hint="ดูสถิติรายปี" icon={CalendarRange} to="/yearly" />
-        <StatCard label="กิจวัตรทั้งหมด" value={s.activeHabits} hint="จัดการกิจวัตร" icon={ListChecks} to="/habits" />
-        <StatCard label="สำเร็จวันนี้" value={`${s.todayStat.completed}/${s.todayStat.scheduled}`} hint="กิจวัตรที่ถึงเป้า" icon={CheckCircle2} to="/tracker" />
-        <StatCard label="วันที่บันทึกข้อมูล" value={`${formatNumber(s.recordedDays, 0)} วัน`} hint="ดูปฏิทิน" icon={CalendarDays} to="/calendar" />
-        <StatCard label="วันที่ทำครบทุกข้อ" value={`${formatNumber(s.perfectDays, 0)} วัน`} hint="ดูปฏิทิน" icon={Trophy} to="/calendar" />
-        <StatCard label="Streak สูงสุด" value={`${s.streak.longest} วัน`} hint={`ปัจจุบัน ${s.streak.current} วัน · เกณฑ์ ≥${data.threshold}%`} icon={Flame} to="/statistics" />
-        <StatCard label="ทำได้ดีที่สุด" value={<span className="line-clamp-1 text-lg">{s.best?.h.name ?? "–"}</span>} hint={s.best ? `เฉลี่ย ${formatPct(s.best.st.avg)} (30 วัน)` : "ยังไม่มีข้อมูล"} icon={Award} to="/statistics" search={s.best ? { habit: s.best.h.id } : undefined} />
-        <StatCard label="ควรปรับปรุง" value={<span className="line-clamp-1 text-lg">{s.worst?.h.name ?? "–"}</span>} hint={s.worst ? `เฉลี่ย ${formatPct(s.worst.st.avg)} (30 วัน)` : "ยังไม่มีข้อมูล"} icon={TrendingDown} to="/statistics" search={s.worst ? { habit: s.worst.h.id } : undefined} />
+        <StatCard emphasis label={tr("คะแนนวันนี้")} value={formatPct(s.todayStat.score)} hint={s.todayStat.score === null ? tr("ยังไม่ได้บันทึกวันนี้") : tr("แตะเพื่อแก้ไข")} icon={Sparkles} to="/tracker" />
+        <StatCard label={tr("เฉลี่ยเดือนนี้")} value={formatPct(s.monthAvg)} hint={tr("ดูรายงานรายเดือน")} icon={CalendarDays} to="/report" />
+        <StatCard label={tr("เฉลี่ยปีนี้")} value={formatPct(s.yearAvg)} hint={tr("ดูสถิติรายปี")} icon={CalendarRange} to="/yearly" />
+        <StatCard label={tr("กิจวัตรทั้งหมด")} value={s.activeHabits} hint={tr("จัดการกิจวัตร")} icon={ListChecks} to="/habits" />
+        <StatCard label={tr("สำเร็จวันนี้")} value={`${s.todayStat.completed}/${s.todayStat.scheduled}`} hint={tr("กิจวัตรที่ถึงเป้า")} icon={CheckCircle2} to="/tracker" />
+        <StatCard label={tr("วันที่บันทึกข้อมูล")} value={tr("{0} วัน", [formatNumber(s.recordedDays, 0)])} hint={tr("ดูปฏิทิน")} icon={CalendarDays} to="/calendar" />
+        <StatCard label={tr("วันที่ทำครบทุกข้อ")} value={tr("{0} วัน", [formatNumber(s.perfectDays, 0)])} hint={tr("ดูปฏิทิน")} icon={Trophy} to="/calendar" />
+        <StatCard label={tr("Streak สูงสุด")} value={tr("{0} วัน", [s.streak.longest])} hint={tr("ปัจจุบัน {0} วัน · เกณฑ์ ≥{1}%", [s.streak.current, data.threshold])} icon={Flame} to="/statistics" />
+        <StatCard label={tr("ทำได้ดีที่สุด")} value={<span className="line-clamp-1 text-lg">{s.best?.h.name ?? "–"}</span>} hint={s.best ? tr("เฉลี่ย {0} (30 วัน)", [formatPct(s.best.st.avg)]) : tr("ยังไม่มีข้อมูล")} icon={Award} to="/statistics" search={s.best ? { habit: s.best.h.id } : undefined} />
+        <StatCard label={tr("ควรปรับปรุง")} value={<span className="line-clamp-1 text-lg">{s.worst?.h.name ?? "–"}</span>} hint={s.worst ? tr("เฉลี่ย {0} (30 วัน)", [formatPct(s.worst.st.avg)]) : tr("ยังไม่มีข้อมูล")} icon={TrendingDown} to="/statistics" search={s.worst ? { habit: s.worst.h.id } : undefined} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-5">
-        <Section className="lg:col-span-3" title="คะแนนรายวัน 30 วันล่าสุด" description="จุดที่ขาดหายคือวันที่ไม่ได้บันทึก (ไม่นับเป็น 0)" actions={<Button asChild variant="ghost" size="sm"><Link to="/statistics">ดูสถิติทั้งหมด</Link></Button>}>
+        <Section className="lg:col-span-3" title={tr("คะแนนรายวัน 30 วันล่าสุด")} description={tr("จุดที่ขาดหายคือวันที่ไม่ได้บันทึก (ไม่นับเป็น 0)")} actions={<Button asChild variant="ghost" size="sm"><Link to="/statistics">{tr("ดูสถิติทั้งหมด", [])}</Link></Button>}>
           {s.last30.every((d) => d.score === null) ? (
-            <ChartEmpty text="เริ่มบันทึกกิจวัตรเพื่อดูกราฟ" />
+            <ChartEmpty text={tr("เริ่มบันทึกกิจวัตรเพื่อดูกราฟ")} />
           ) : (
             <div className="h-60">
               <ResponsiveContainer>
@@ -108,19 +112,19 @@ function Dashboard() {
                   <XAxis dataKey="label" {...axisProps} interval={2} />
                   <YAxis domain={[0, 100]} {...axisProps} />
                   <Tooltip content={<ChartTip labelFormatter={(_, p) => formatThaiDate(String(p?.['date']))} />} />
-                  <Area type="monotone" dataKey="score" name="คะแนน" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#dashFill)" connectNulls={false} dot={{ r: 2.5, fill: "var(--chart-1)" }} />
+                  <Area type="monotone" dataKey="score" name={tr("คะแนน")} stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#dashFill)" connectNulls={false} dot={{ r: 2.5, fill: "var(--chart-1)" }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           )}
         </Section>
-        <Section className="lg:col-span-2" title="บทวิเคราะห์" description={RULES_NOTE}>
+        <Section className="lg:col-span-2" title={tr("บทวิเคราะห์")} description={tr(RULES_NOTE)}>
           <InsightsList insights={s.insights} />
         </Section>
       </div>
 
       <div className="mt-6">
-        <Section title="บันทึกด่วนวันนี้" description="แตะเพื่อบันทึก ตัวเลขจะอัปเดตทุกการ์ดด้านบนทันที">
+        <Section title={tr("บันทึกด่วนวันนี้")} description={tr("แตะเพื่อบันทึก ตัวเลขจะอัปเดตทุกการ์ดด้านบนทันที")}>
           <DayEditor data={data} date={data.today} compact />
         </Section>
       </div>

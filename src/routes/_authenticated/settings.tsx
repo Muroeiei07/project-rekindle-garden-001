@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -21,10 +22,12 @@ import { formatNumber } from "@/lib/habit-meta";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
-      { title: "ตั้งค่า | MY LIFE TRACKER PRO" },
-      { name: "description", content: "ตั้งค่าโปรไฟล์ เขตเวลา เกณฑ์ Streak สำรองและนำเข้าข้อมูลกิจวัตร" },
-      { property: "og:title", content: "ตั้งค่า | MY LIFE TRACKER PRO" },
-      { property: "og:description", content: "ตั้งค่าโปรไฟล์ เขตเวลา เกณฑ์ Streak สำรองและนำเข้าข้อมูลกิจวัตร" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { title: tr("ตั้งค่า | MY LIFE TRACKER PRO") },
+      { name: "description", content: tr("ตั้งค่าโปรไฟล์ เขตเวลา เกณฑ์ Streak สำรองและนำเข้าข้อมูลกิจวัตร") },
+      { property: "og:title", content: tr("ตั้งค่า | MY LIFE TRACKER PRO") },
+      { property: "og:description", content: tr("ตั้งค่าโปรไฟล์ เขตเวลา เกณฑ์ Streak สำรองและนำเข้าข้อมูลกิจวัตร") },
     ],
   }),
   component: SettingsPage,
@@ -47,6 +50,7 @@ function timeZones(): string[] {
 }
 
 function SettingsPage() {
+  useLanguage();
   const { data, isLoading, error, refetch } = useTrackerData();
   const notes = useNotes();
   const update = useUpdateProfile();
@@ -128,19 +132,20 @@ function SettingsPage() {
       const wb = XLSX.read(await file.arrayBuffer(), { cellDates: true });
       const sheetName = wb.SheetNames.includes("logs") ? "logs" : wb.SheetNames[0];
       const sheet = sheetName ? wb.Sheets[sheetName] : undefined;
-      if (!sheet) throw new Error("ไม่พบข้อมูลในไฟล์");
+      if (!sheet) throw new Error(tr("ไม่พบข้อมูลในไฟล์"));
       const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
       const { rows, skipped } = parseImportRows(raw, data.habits, todayInTz(data.profile.timezone));
+      const firstSkipped = skipped[0];
       if (rows.length === 0) {
-        setImportReport(`ไม่มีแถวที่นำเข้าได้${skipped.length ? ` · ข้าม ${skipped.length} แถว (เช่น แถว ${skipped[0]!.line}: ${skipped[0]!.reason})` : ""}`);
+        setImportReport(tr("ไม่มีแถวที่นำเข้าได้{0}", [firstSkipped ? tr(" · ข้าม {0} แถว (เช่น แถว {1}: {2})", [skipped.length, firstSkipped.line, firstSkipped.reason]) : ""]));
         return;
       }
       await importLogs.mutateAsync(rows);
-      const msg = `นำเข้า ${formatNumber(rows.length, 0)} รายการ${skipped.length ? ` · ข้าม ${skipped.length} แถว (เช่น แถว ${skipped[0]!.line}: ${skipped[0]!.reason})` : ""}`;
+      const msg = tr("นำเข้า {0} รายการ{1}", [formatNumber(rows.length, 0), firstSkipped ? tr(" · ข้าม {0} แถว (เช่น แถว {1}: {2})", [skipped.length, firstSkipped.line, firstSkipped.reason]) : ""]);
       setImportReport(msg);
-      toast.success("นำเข้าข้อมูลแล้ว", { description: msg });
+      toast.success(tr("นำเข้าข้อมูลแล้ว"), { description: msg });
     } catch (e) {
-      setImportReport(e instanceof Error ? e.message : "อ่านไฟล์ไม่สำเร็จ");
+      setImportReport(e instanceof Error ? e.message : tr("อ่านไฟล์ไม่สำเร็จ"));
     } finally {
       if (fileRef.current) fileRef.current.value = "";
     }
@@ -155,9 +160,9 @@ function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="ตั้งค่า" description={user.email ?? undefined} />
+      <PageHeader title={tr("ตั้งค่า")} description={user.email ?? undefined} />
 
-      <Section title="โปรไฟล์และการคำนวณ">
+      <Section title={tr("โปรไฟล์และการคำนวณ")}>
         <form
           className="space-y-5"
           onSubmit={(e) => {
@@ -167,75 +172,73 @@ function SettingsPage() {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="s-name">ชื่อที่แสดง</Label>
+              <Label htmlFor="s-name">{tr("ชื่อที่แสดง", [])}</Label>
               <Input id="s-name" maxLength={60} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label>เขตเวลา</Label>
+              <Label>{tr("เขตเวลา", [])}</Label>
               <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent className="max-h-72">
                   {(zones.includes(form.timezone) ? zones : [form.timezone, ...zones]).map((z) => <SelectItem key={z} value={z}>{z}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">ใช้กำหนดว่า “วันนี้” คือวันไหน</p>
+              <p className="text-xs text-muted-foreground">{tr("ใช้กำหนดว่า “วันนี้” คือวันไหน", [])}</p>
             </div>
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>เกณฑ์วันที่ทำได้ดี (นับ Streak)</Label>
+              <Label>{tr("เกณฑ์วันที่ทำได้ดี (นับ Streak)", [])}</Label>
               <span className="font-display text-lg font-semibold">{form.success_threshold}%</span>
             </div>
-            <Slider min={1} max={100} step={1} value={[form.success_threshold]} onValueChange={([v]) => setForm({ ...form, success_threshold: v ?? form.success_threshold })} aria-label="เกณฑ์ Streak" />
-            <p className="text-xs text-muted-foreground">วันที่คะแนนถึงเกณฑ์จะต่อ Streak วันที่ต่ำกว่าเกณฑ์จะตัด Streak วันที่ไม่ได้บันทึกจะไม่นับ</p>
+            <Slider min={1} max={100} step={1} value={[form.success_threshold]} onValueChange={([v]) => setForm({ ...form, success_threshold: v ?? form.success_threshold })} aria-label={tr("เกณฑ์ Streak")} />
+            <p className="text-xs text-muted-foreground">{tr("วันที่คะแนนถึงเกณฑ์จะต่อ Streak วันที่ต่ำกว่าเกณฑ์จะตัด Streak วันที่ไม่ได้บันทึกจะไม่นับ", [])}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>สัปดาห์เริ่มวัน</Label>
+              <Label>{tr("สัปดาห์เริ่มวัน", [])}</Label>
               <Select value={String(form.week_starts_on)} onValueChange={(v) => setForm({ ...form, week_starts_on: v === "0" ? 0 : 1 })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">จันทร์</SelectItem>
-                  <SelectItem value="0">อาทิตย์</SelectItem>
+                  <SelectItem value="1">{tr("จันทร์", [])}</SelectItem>
+                  <SelectItem value="0">{tr("อาทิตย์", [])}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>ธีม</Label>
-              <div className="flex h-9 items-center gap-2 text-sm text-muted-foreground"><ThemeToggle /> สลับโหมดสว่าง / มืด</div>
+              <Label>{tr("ธีม", [])}</Label>
+              <div className="flex h-9 items-center gap-2 text-sm text-muted-foreground"><ThemeToggle /> {tr("สลับโหมดสว่าง / มืด", [])}</div>
             </div>
           </div>
           <div className="flex justify-end">
-            <Button type="submit" disabled={update.isPending}>บันทึกการตั้งค่า</Button>
+            <Button type="submit" disabled={update.isPending}>{tr("บันทึกการตั้งค่า", [])}</Button>
           </div>
         </form>
       </Section>
 
-      <Section className="mt-6" title="สำรองและนำเข้าข้อมูล" description={`มีบันทึกทั้งหมด ${formatNumber(data.logs.length, 0)} รายการ`}>
+      <Section className="mt-6" title={tr("สำรองและนำเข้าข้อมูล")} description={tr("มีบันทึกทั้งหมด {0} รายการ", [formatNumber(data.logs.length, 0)])}>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => exportFile("csv")}><Download /> ส่งออก CSV</Button>
-          <Button variant="outline" onClick={() => exportFile("xlsx")}><FileSpreadsheet /> ส่งออก Excel</Button>
-          <Button variant="outline" disabled={importLogs.isPending} onClick={() => fileRef.current?.click()}><Upload /> {importLogs.isPending ? "กำลังนำเข้า…" : "นำเข้าจากไฟล์"}</Button>
+          <Button variant="outline" onClick={() => exportFile("csv")}><Download /> {tr("ส่งออก CSV", [])}</Button>
+          <Button variant="outline" onClick={() => exportFile("xlsx")}><FileSpreadsheet /> {tr("ส่งออก Excel", [])}</Button>
+          <Button variant="outline" disabled={importLogs.isPending} onClick={() => fileRef.current?.click()}><Upload /> {importLogs.isPending ? tr("กำลังนำเข้า…") : tr("นำเข้าจากไฟล์")}</Button>
           <input
             ref={fileRef}
             type="file"
             accept=".csv,.xlsx,.xls"
             className="hidden"
-            aria-label="เลือกไฟล์นำเข้า"
+            aria-label={tr("เลือกไฟล์นำเข้า")}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void onImport(f); }}
           />
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          ไฟล์นำเข้าใช้คอลัมน์ date (YYYY-MM-DD), habit (ชื่อกิจวัตรให้ตรงกับในแอป), value และ note (ไม่บังคับ) เหมือนไฟล์ที่ส่งออก
-          วันเดียวกันของกิจวัตรเดิมจะถูกเขียนทับ
-        </p>
+          {tr("ไฟล์นำเข้าใช้คอลัมน์ date (YYYY-MM-DD), habit (ชื่อกิจวัตรให้ตรงกับในแอป), value และ note (ไม่บังคับ) เหมือนไฟล์ที่ส่งออก วันเดียวกันของกิจวัตรเดิมจะถูกเขียนทับ", [])}</p>
         {importReport && <p role="status" className="mt-3 rounded-xl border bg-muted px-3 py-2 text-sm">{importReport}</p>}
       </Section>
 
-      <Section className="mt-6" title="บัญชี">
+      <Section className="mt-6" title={tr("บัญชี")}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">เข้าสู่ระบบด้วย Google · {user.email}</p>
-          <Button variant="outline" onClick={signOut}><LogOut /> ออกจากระบบ</Button>
+          <p className="text-sm text-muted-foreground">{tr("เข้าสู่ระบบด้วย Google · {0}", [user.email])}</p>
+          <Button variant="outline" onClick={signOut}><LogOut /> {tr("ออกจากระบบ", [])}</Button>
         </div>
       </Section>
     </div>

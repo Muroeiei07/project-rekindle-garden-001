@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { Info, TrendingDown, TrendingUp } from "lucide-react";
 
 import type { Insight } from "@/lib/insights";
@@ -10,6 +11,7 @@ const TONE = {
 };
 
 export function InsightsList({ insights }: { insights: Insight[] }) {
+  useLanguage();
   return (
     <ul className="space-y-2.5">
       {insights.map((ins, i) => {

@@ -1,4 +1,5 @@
-import { addDays, eachDay, parseISO, TH_WEEKDAYS, weekday, type ISODate } from "./dates";
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
+import { addDays, eachDay, parseISO, weekdayNames, weekday, type ISODate } from "./dates";
 import { average, habitStat, type HabitLite, type ScoringContext, dayStatsRange } from "./scoring";
 
 export type InsightTone = "positive" | "negative" | "neutral";
@@ -17,7 +18,7 @@ export interface GoalSuggestion {
   reason: string;
 }
 
-const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString("th-TH");
+const fmt = (n: number) => (Math.round(n * 10) / 10).toLocaleString(getLanguage());
 
 /**
  * Rule-based analysis (not AI): compares recorded averages across windows and
@@ -41,8 +42,8 @@ export function buildInsights(
     return [
       {
         tone: "neutral",
-        title: "ข้อมูลยังไม่พอสำหรับการวิเคราะห์",
-        detail: `บันทึกกิจวัตรอย่างน้อย 3 วันในช่วง ${windowDays} วันล่าสุด ระบบจึงจะเริ่มสรุปแนวโน้มให้`,
+        title: tr("ข้อมูลยังไม่พอสำหรับการวิเคราะห์"),
+        detail: tr("บันทึกกิจวัตรอย่างน้อย 3 วันในช่วง {0} วันล่าสุด ระบบจึงจะเริ่มสรุปแนวโน้มให้", [windowDays]),
       },
     ];
   }
@@ -51,16 +52,16 @@ export function buildInsights(
   const best = sorted[0]!;
   out.push({
     tone: "positive",
-    title: `จุดแข็ง: ${best.h.name}`,
-    detail: `คะแนนเฉลี่ย ${fmt(best.s.avg!)}% จาก ${best.s.loggedDays} วันที่บันทึก ทำได้ตามเป้า ${best.s.successDays} วัน`,
+    title: tr("จุดแข็ง: {0}", [best.h.name]),
+    detail: tr("คะแนนเฉลี่ย {0}% จาก {1} วันที่บันทึก ทำได้ตามเป้า {2} วัน", [fmt(best.s.avg!), best.s.loggedDays, best.s.successDays]),
   });
   if (sorted.length > 1) {
     const worst = sorted[sorted.length - 1]!;
     if (worst.s.avg! < best.s.avg!) {
       out.push({
         tone: "negative",
-        title: `ควรปรับปรุง: ${worst.h.name}`,
-        detail: `คะแนนเฉลี่ย ${fmt(worst.s.avg!)}% จาก ${worst.s.loggedDays} วันที่บันทึก ลองแบ่งเป้าหมายให้เล็กลงหรือย้ายไปช่วงเวลาที่สะดวกกว่า`,
+        title: tr("ควรปรับปรุง: {0}", [worst.h.name]),
+        detail: tr("คะแนนเฉลี่ย {0}% จาก {1} วันที่บันทึก ลองแบ่งเป้าหมายให้เล็กลงหรือย้ายไปช่วงเวลาที่สะดวกกว่า", [fmt(worst.s.avg!), worst.s.loggedDays]),
       });
     }
   }
@@ -77,14 +78,14 @@ export function buildInsights(
     if (diff >= 10) {
       out.push({
         tone: "positive",
-        title: `${h.name} ดีขึ้น`,
-        detail: `คุณทำกิจวัตร${h.name}ได้สม่ำเสมอขึ้นในช่วง 2 สัปดาห์ที่ผ่านมา (${fmt(p.avg)}% → ${fmt(r.avg)}%)`,
+        title: tr("{0} ดีขึ้น", [h.name]),
+        detail: tr("คุณทำกิจวัตร{0}ได้สม่ำเสมอขึ้นในช่วง 2 สัปดาห์ที่ผ่านมา ({1}% → {2}%)", [h.name, fmt(p.avg), fmt(r.avg)]),
       });
     } else if (diff <= -10) {
       out.push({
         tone: "negative",
-        title: `${h.name} เริ่มลดลง`,
-        detail: `คะแนนเฉลี่ย 2 สัปดาห์ล่าสุดลดลงจาก ${fmt(p.avg)}% เป็น ${fmt(r.avg)}% ลองทบทวนว่ามีอะไรเปลี่ยนไปในตารางชีวิต`,
+        title: tr("{0} เริ่มลดลง", [h.name]),
+        detail: tr("คะแนนเฉลี่ย 2 สัปดาห์ล่าสุดลดลงจาก {0}% เป็น {1}% ลองทบทวนว่ามีอะไรเปลี่ยนไปในตารางชีวิต", [fmt(p.avg), fmt(r.avg)]),
       });
     }
   }
@@ -105,8 +106,8 @@ export function buildInsights(
       if (e - lt >= 15) {
         out.push({
           tone: "negative",
-          title: `${h.name} ลดลงช่วงปลายเดือน`,
-          detail: `คุณมีแนวโน้มทำกิจวัตร${h.name}ได้น้อยลงในช่วงปลายเดือน (${fmt(e)}% → ${fmt(lt)}%) ลองลดเป้าหมายให้เหมาะสมกับตารางชีวิต`,
+          title: tr("{0} ลดลงช่วงปลายเดือน", [h.name]),
+          detail: tr("คุณมีแนวโน้มทำกิจวัตร{0}ได้น้อยลงในช่วงปลายเดือน ({1}% → {2}%) ลองลดเป้าหมายให้เหมาะสมกับตารางชีวิต", [h.name, fmt(e), fmt(lt)]),
         });
       }
     }
@@ -130,8 +131,8 @@ export function buildInsights(
     if (hi.avg - lo.avg >= 8) {
       out.push({
         tone: "neutral",
-        title: "วันที่มีประสิทธิภาพสูงและต่ำ",
-        detail: `วัน${TH_WEEKDAYS[hi.wd]}คือวันที่ทำได้ดีที่สุด (${fmt(hi.avg)}%) ส่วนวัน${TH_WEEKDAYS[lo.wd]}ทำได้น้อยที่สุด (${fmt(lo.avg)}%)`,
+        title: tr("วันที่มีประสิทธิภาพสูงและต่ำ"),
+        detail: tr("วัน{0}คือวันที่ทำได้ดีที่สุด ({1}%) ส่วนวัน{2}ทำได้น้อยที่สุด ({3}%)", [weekdayNames()[hi.wd], fmt(hi.avg), weekdayNames()[lo.wd], fmt(lo.avg)]),
       });
     }
   }
@@ -142,8 +143,8 @@ export function buildInsights(
     const pct = Math.round((recorded / days.length) * 100);
     out.push({
       tone: pct >= 70 ? "positive" : pct >= 40 ? "neutral" : "negative",
-      title: "ความสม่ำเสมอในการบันทึก",
-      detail: `ใน 8 สัปดาห์ล่าสุด คุณบันทึกข้อมูล ${recorded} จาก ${days.length} วัน (${pct}%)`,
+      title: tr("ความสม่ำเสมอในการบันทึก"),
+      detail: tr("ใน 8 สัปดาห์ล่าสุด คุณบันทึกข้อมูล {0} จาก {1} วัน ({2}%)", [recorded, days.length, pct]),
     });
   }
 
@@ -165,12 +166,12 @@ export function suggestGoals(
     const round = (n: number) => (t >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
     if (h.direction === "at_least") {
       if (s.avg >= 90) {
-        out.push({ habitId: h.id, habitName: h.name, currentTarget: t, suggestedTarget: round(t * 1.15), unit: h.unit ?? null, reason: `ทำได้เฉลี่ย ${fmt(s.avg)}% ลองเพิ่มความท้าทายอีกเล็กน้อย` });
+        out.push({ habitId: h.id, habitName: h.name, currentTarget: t, suggestedTarget: round(t * 1.15), unit: h.unit ?? null, reason: tr("ทำได้เฉลี่ย {0}% ลองเพิ่มความท้าทายอีกเล็กน้อย", [fmt(s.avg)]) });
       } else if (s.avg < 50) {
-        out.push({ habitId: h.id, habitName: h.name, currentTarget: t, suggestedTarget: round(Math.max(t * 0.6, (t * s.avg) / 100 + t * 0.1)), unit: h.unit ?? null, reason: `ทำได้เฉลี่ย ${fmt(s.avg)}% ลดเป้าให้ทำได้จริงก่อน แล้วค่อยเพิ่ม` });
+        out.push({ habitId: h.id, habitName: h.name, currentTarget: t, suggestedTarget: round(Math.max(t * 0.6, (t * s.avg) / 100 + t * 0.1)), unit: h.unit ?? null, reason: tr("ทำได้เฉลี่ย {0}% ลดเป้าให้ทำได้จริงก่อน แล้วค่อยเพิ่ม", [fmt(s.avg)]) });
       }
     } else if (s.avg >= 95) {
-      out.push({ habitId: h.id, habitName: h.name, currentTarget: t, suggestedTarget: round(t * 0.85), unit: h.unit ?? null, reason: `คุมได้ดีมาก ลองตั้งเพดานให้ต่ำลงอีก` });
+      out.push({ habitId: h.id, habitName: h.name, currentTarget: t, suggestedTarget: round(t * 0.85), unit: h.unit ?? null, reason: tr("คุมได้ดีมาก ลองตั้งเพดานให้ต่ำลงอีก") });
     }
   }
   return out;

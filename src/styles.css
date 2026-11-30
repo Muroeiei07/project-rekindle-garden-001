@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bai Jamjuree", "IBM Plex Sans Thai", ui-sans-serif, sans-serif;
+  --font-sans: "IBM Plex Sans Thai", "Noto Sans Thai", "Noto Sans Khmer", "Noto Sans TC", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bai Jamjuree", "IBM Plex Sans Thai", "Noto Sans Thai", "Noto Sans Khmer", "Noto Sans TC", ui-sans-serif, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -193,7 +193,7 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
 }
 
@@ -250,3 +250,8 @@
   }
   &:is(.dark *):hover { background-color: #1e1f20; }
 }
+
+html[lang="km"] { --font-sans: "Noto Sans Khmer", "Noto Sans Thai", "Noto Sans TC", sans-serif; --font-display: var(--font-sans); }
+html[lang="zh-TW"] { --font-sans: "Noto Sans TC", "Noto Sans Thai", "Noto Sans Khmer", sans-serif; --font-display: var(--font-sans); }
+html[lang="km"] body { line-height: 1.75; }
+@media (prefers-reduced-motion: reduce) { .animate-rise { animation: none; } }

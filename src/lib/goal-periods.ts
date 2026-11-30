@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { addDays, monthRange, parseISO, prevMonth, weekStart, yearRange, type ISODate } from "./dates";
 
 export type GoalPeriod = "daily" | "weekly" | "monthly" | "yearly";

@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function StatCard({ label, value, hint, icon: Icon, to, search, onClick, emphasis }: Props) {
+  useLanguage();
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">

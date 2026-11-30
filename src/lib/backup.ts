@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 /** Backup format shared by CSV/Excel export and import: one row per habit per day. */
 export interface BackupRow {
   date: string;
@@ -47,10 +48,10 @@ export function parseImportRows(
     const habitName = String(r["habit"] ?? "").trim();
     const value = Number(r["value"]);
     const habitId = byName.get(habitName.toLowerCase());
-    if (!date) { skip("วันที่ไม่ถูกต้อง (ใช้รูปแบบ YYYY-MM-DD)"); return; }
-    if (date > today) { skip("เป็นวันในอนาคต"); return; }
-    if (!habitId) { skip(`ไม่พบกิจวัตร “${habitName}”`); return; }
-    if (!Number.isFinite(value) || value < 0) { skip("ค่าที่บันทึกต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป"); return; }
+    if (!date) { skip(tr("วันที่ไม่ถูกต้อง (ใช้รูปแบบ YYYY-MM-DD)")); return; }
+    if (date > today) { skip(tr("เป็นวันในอนาคต")); return; }
+    if (!habitId) { skip(tr("ไม่พบกิจวัตร “{0}”", [habitName])); return; }
+    if (!Number.isFinite(value) || value < 0) { skip(tr("ค่าที่บันทึกต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป")); return; }
     const note = String(r["note"] ?? "").trim();
     out.set(`${habitId}:${date}`, { habit_id: habitId, log_date: date, value, note: note || null });
   });

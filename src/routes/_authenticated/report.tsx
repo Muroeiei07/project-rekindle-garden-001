@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { z } from "zod";
@@ -28,16 +29,19 @@ export const Route = createFileRoute("/_authenticated/report")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "รายงานรายเดือน | MY LIFE TRACKER PRO" },
-      { name: "description", content: "สรุปผลกิจวัตรทั้งเดือน เทียบกับเดือนก่อน พร้อมพิมพ์หรือบันทึกเป็น PDF" },
-      { property: "og:title", content: "รายงานรายเดือน | MY LIFE TRACKER PRO" },
-      { property: "og:description", content: "สรุปผลกิจวัตรทั้งเดือน เทียบกับเดือนก่อน พร้อมพิมพ์หรือบันทึกเป็น PDF" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { title: tr("รายงานรายเดือน | MY LIFE TRACKER PRO") },
+      { name: "description", content: tr("สรุปผลกิจวัตรทั้งเดือน เทียบกับเดือนก่อน พร้อมพิมพ์หรือบันทึกเป็น PDF") },
+      { property: "og:title", content: tr("รายงานรายเดือน | MY LIFE TRACKER PRO") },
+      { property: "og:description", content: tr("สรุปผลกิจวัตรทั้งเดือน เทียบกับเดือนก่อน พร้อมพิมพ์หรือบันทึกเป็น PDF") },
     ],
   }),
   component: ReportPage,
 });
 
 function DeltaText({ now, prev }: { now: number | null; prev: number | null }) {
+  useLanguage();
   if (now === null || prev === null) return null;
   const d = Math.round((now - prev) * 10) / 10;
   return (
@@ -49,6 +53,7 @@ function DeltaText({ now, prev }: { now: number | null; prev: number | null }) {
 }
 
 function ReportPage() {
+  useLanguage();
   const { data, isLoading, error, refetch } = useTrackerData();
   const notes = useNotes();
   const search = Route.useSearch();
@@ -93,7 +98,7 @@ function ReportPage() {
       minYear: Math.min(parseISO(firstLogDate(data.logs) ?? today).y, t.y),
       maxYear: t.y,
     };
-  }, [data, search.y, search.m]);
+  }, [data, search.y, search.m, getLanguage()]);
 
   if (isLoading) return <PageLoading />;
   if (error || !data || !view) return <ErrorState error={error} onRetry={refetch} />;
@@ -103,50 +108,50 @@ function ReportPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader
-        title="รายงานรายเดือน"
+        title={tr("รายงานรายเดือน")}
         description={`${formatMonthYear(view.y, view.m)} · ${data.profile.display_name ?? ""}`}
         actions={
           <>
             <MonthYearPicker year={view.y} month={view.m} onChange={(y, m) => navigate({ search: { y, m } })} minYear={view.minYear} maxYear={view.maxYear} />
-            <Button variant="outline" onClick={() => window.print()}><Printer /> พิมพ์ / PDF</Button>
+            <Button variant="outline" onClick={() => window.print()}><Printer /> {tr("พิมพ์ / PDF", [])}</Button>
           </>
         }
       />
 
       <section className="surface-card animate-rise grid gap-6 p-5 md:grid-cols-[auto_1fr] md:items-center">
-        <div className="flex justify-center"><ScoreRing score={view.avg} label="เฉลี่ยทั้งเดือน" /></div>
+        <div className="flex justify-center"><ScoreRing score={view.avg} label={tr("เฉลี่ยทั้งเดือน")} /></div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div>
-            <p className="text-xs text-muted-foreground">เทียบเดือนก่อน</p>
+            <p className="text-xs text-muted-foreground">{tr("เทียบเดือนก่อน", [])}</p>
             <p className="mt-1 font-display text-xl font-semibold">{formatPct(view.prevAvg)}</p>
             <DeltaText now={view.avg} prev={view.prevAvg} />
           </div>
           <div>
-            <p className="flex items-center gap-1 text-xs text-muted-foreground"><CalendarCheck2 className="size-3.5" /> วันที่บันทึก</p>
-            <p className="mt-1 font-display text-xl font-semibold">{view.recorded}/{view.totalDays} วัน</p>
-            <span className="text-xs text-muted-foreground">เดือนก่อน {view.prevRecorded} วัน</span>
+            <p className="flex items-center gap-1 text-xs text-muted-foreground"><CalendarCheck2 className="size-3.5" /> {tr("วันที่บันทึก", [])}</p>
+            <p className="mt-1 font-display text-xl font-semibold">{tr("{0}/{1} วัน", [view.recorded, view.totalDays])}</p>
+            <span className="text-xs text-muted-foreground">{tr("เดือนก่อน {0} วัน", [view.prevRecorded])}</span>
           </div>
           <div>
-            <p className="flex items-center gap-1 text-xs text-muted-foreground"><Trophy className="size-3.5" /> ทำครบทุกข้อ</p>
-            <p className="mt-1 font-display text-xl font-semibold">{view.perfect} วัน</p>
+            <p className="flex items-center gap-1 text-xs text-muted-foreground"><Trophy className="size-3.5" /> {tr("ทำครบทุกข้อ", [])}</p>
+            <p className="mt-1 font-display text-xl font-semibold">{tr("{0} วัน", [view.perfect])}</p>
           </div>
           <div>
-            <p className="flex items-center gap-1 text-xs text-muted-foreground"><Flame className="size-3.5" /> Streak สูงสุด</p>
-            <p className="mt-1 font-display text-xl font-semibold">{view.streak.longest} วัน</p>
-            <span className="text-xs text-muted-foreground">เกณฑ์ ≥{data.threshold}%</span>
+            <p className="flex items-center gap-1 text-xs text-muted-foreground"><Flame className="size-3.5" /> {tr("Streak สูงสุด", [])}</p>
+            <p className="mt-1 font-display text-xl font-semibold">{tr("{0} วัน", [view.streak.longest])}</p>
+            <span className="text-xs text-muted-foreground">{tr("เกณฑ์ ≥{0}%", [data.threshold])}</span>
           </div>
           <div className="col-span-2">
-            <p className="text-xs text-muted-foreground">วันที่ดีที่สุด</p>
+            <p className="text-xs text-muted-foreground">{tr("วันที่ดีที่สุด", [])}</p>
             <p className="mt-1 text-sm font-medium">{view.bestDay ? `${formatThaiDate(view.bestDay.date, { weekday: true })} · ${formatPct(view.bestDay.score)}` : "–"}</p>
           </div>
           <div className="col-span-2">
-            <p className="text-xs text-muted-foreground">วันที่ควรปรับปรุง</p>
+            <p className="text-xs text-muted-foreground">{tr("วันที่ควรปรับปรุง", [])}</p>
             <p className="mt-1 text-sm font-medium">{view.worstDay ? `${formatThaiDate(view.worstDay.date, { weekday: true })} · ${formatPct(view.worstDay.score)}` : "–"}</p>
           </div>
         </div>
       </section>
 
-      <Section className="mt-6" title="คะแนนรายวันตลอดเดือน">
+      <Section className="mt-6" title={tr("คะแนนรายวันตลอดเดือน")}>
         {view.recorded === 0 ? <ChartEmpty /> : (
           <div className="h-56">
             <ResponsiveContainer>
@@ -155,24 +160,24 @@ function ReportPage() {
                 <XAxis dataKey="label" {...axisProps} interval={1} />
                 <YAxis domain={[0, 100]} {...axisProps} />
                 <Tooltip cursor={{ fill: "var(--muted)" }} content={<ChartTip labelFormatter={(_, p) => formatThaiDate(String(p?.["date"]), { weekday: true })} />} />
-                <Bar dataKey="score" name="คะแนน" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="score" name={tr("คะแนน")} fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         )}
       </Section>
 
-      <Section className="mt-6 print-break" title="ผลแต่ละกิจวัตร" description="เทียบคะแนนเฉลี่ยกับเดือนก่อน">
+      <Section className="mt-6 print-break" title={tr("ผลแต่ละกิจวัตร")} description={tr("เทียบคะแนนเฉลี่ยกับเดือนก่อน")}>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>กิจวัตร</TableHead>
-                <TableHead>เป้าหมาย</TableHead>
-                <TableHead className="text-right">เฉลี่ย</TableHead>
-                <TableHead className="text-right">เดือนก่อน</TableHead>
-                <TableHead className="text-right">สำเร็จ</TableHead>
-                <TableHead className="text-right">ไม่ได้บันทึก</TableHead>
+                <TableHead>{tr("กิจวัตร", [])}</TableHead>
+                <TableHead>{tr("เป้าหมาย", [])}</TableHead>
+                <TableHead className="text-right">{tr("เฉลี่ย", [])}</TableHead>
+                <TableHead className="text-right">{tr("เดือนก่อน", [])}</TableHead>
+                <TableHead className="text-right">{tr("สำเร็จ", [])}</TableHead>
+                <TableHead className="text-right">{tr("ไม่ได้บันทึก", [])}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -194,7 +199,7 @@ function ReportPage() {
       </Section>
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
-        <Section title="ตามหมวดหมู่">
+        <Section title={tr("ตามหมวดหมู่")}>
           <ul className="space-y-3">
             {view.cats.map(({ cat, avg, prev }) => (
               <li key={cat?.id ?? Math.random()}>
@@ -209,14 +214,14 @@ function ReportPage() {
             ))}
           </ul>
         </Section>
-        <Section title="บทวิเคราะห์" description={RULES_NOTE}>
+        <Section title={tr("บทวิเคราะห์")} description={tr(RULES_NOTE)}>
           <InsightsList insights={view.insights} />
         </Section>
       </div>
 
-      <Section className="mt-6" title="บันทึกประจำวัน" description="หมายเหตุที่คุณเขียนไว้ในเดือนนี้">
+      <Section className="mt-6" title={tr("บันทึกประจำวัน")} description={tr("หมายเหตุที่คุณเขียนไว้ในเดือนนี้")}>
         {monthNotes.length === 0 ? (
-          <p className="py-4 text-center text-sm text-muted-foreground">ไม่มีหมายเหตุในเดือนนี้</p>
+          <p className="py-4 text-center text-sm text-muted-foreground">{tr("ไม่มีหมายเหตุในเดือนนี้", [])}</p>
         ) : (
           <ul className="space-y-2.5">
             {monthNotes.map((n) => (

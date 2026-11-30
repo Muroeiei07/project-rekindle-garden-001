@@ -1,6 +1,8 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import type { ReactNode } from "react";
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+  useLanguage();
   return (
     <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
       <div>
@@ -13,6 +15,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 }
 
 export function Section({ title, description, actions, children, className = "" }: { title: string; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+  useLanguage();
   return (
     <section className={`surface-card animate-rise p-4 md:p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">

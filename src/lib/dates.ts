@@ -1,3 +1,4 @@
+import { getLanguage } from "@/i18n";
 /**
  * Date helpers that work on plain "YYYY-MM-DD" strings so that calendar days never
  * shift because of the device time zone. "Today" is resolved in the user's chosen zone.
@@ -112,10 +113,11 @@ export const TH_WEEKDAYS_SHORT = ["อา", "จ", "อ", "พ", "พฤ", "ศ"
 
 /** Buddhist-era year as commonly shown in Thai UIs. */
 export function beYear(y: number): number {
-  return y + 543;
+  return getLanguage() === "th" ? y + 543 : y;
 }
 
 export function formatThaiDate(iso: ISODate, opts: { weekday?: boolean; short?: boolean } = {}): string {
+  if (getLanguage() !== "th") return new Intl.DateTimeFormat(getLanguage(), { timeZone: "UTC", year: "numeric", month: opts.short ? "short" : "long", day: "numeric", ...(opts.weekday ? { weekday: "long" as const } : {}) }).format(utc(iso));
   const { y, m, d } = parseISO(iso);
   const month = opts.short ? TH_MONTHS_SHORT[m - 1] : TH_MONTHS[m - 1];
   const base = `${d} ${month} ${beYear(y)}`;
@@ -123,5 +125,18 @@ export function formatThaiDate(iso: ISODate, opts: { weekday?: boolean; short?: 
 }
 
 export function formatMonthYear(y: number, m: number, short = false): string {
+  if (getLanguage() !== "th") return new Intl.DateTimeFormat(getLanguage(), { timeZone: "UTC", month: short ? "short" : "long", year: "numeric" }).format(new Date(Date.UTC(y, m - 1, 1)));
   return `${short ? TH_MONTHS_SHORT[m - 1] : TH_MONTHS[m - 1]} ${beYear(y)}`;
+}
+
+/** Localized labels are derived at render time, not captured at module evaluation. */
+export function monthNames(short = false): string[] {
+  if (getLanguage() === "th") return short ? TH_MONTHS_SHORT : TH_MONTHS;
+  const format = new Intl.DateTimeFormat(getLanguage(), { timeZone: "UTC", month: short ? "short" : "long" });
+  return Array.from({ length: 12 }, (_, month) => format.format(new Date(Date.UTC(2024, month, 1))));
+}
+export function weekdayNames(short = false): string[] {
+  if (getLanguage() === "th") return short ? TH_WEEKDAYS_SHORT : TH_WEEKDAYS;
+  const format = new Intl.DateTimeFormat(getLanguage(), { timeZone: "UTC", weekday: short ? "short" : "long" });
+  return Array.from({ length: 7 }, (_, day) => format.format(new Date(Date.UTC(2024, 0, 7 + day))));
 }

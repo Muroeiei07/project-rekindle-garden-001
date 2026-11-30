@@ -1,9 +1,11 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
+  useLanguage();
   const [dark, setDark] = useState(false);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const toggle = () => {
@@ -17,7 +19,7 @@ export function ThemeToggle() {
     }
   };
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label={dark ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"}>
+    <Button variant="ghost" size="icon" onClick={toggle} aria-label={dark ? tr("เปลี่ยนเป็นโหมดสว่าง") : tr("เปลี่ยนเป็นโหมดมืด")}>
       {dark ? <Sun /> : <Moon />}
     </Button>
   );

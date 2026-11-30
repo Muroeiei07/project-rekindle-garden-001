@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { z } from "zod";
@@ -25,16 +26,19 @@ export const Route = createFileRoute("/_authenticated/calendar")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "ปฏิทิน | MY LIFE TRACKER PRO" },
-      { name: "description", content: "ปฏิทินคะแนนรายวัน ดูวันที่ทำได้ดีและวันที่ควรปรับปรุงในแต่ละเดือน" },
-      { property: "og:title", content: "ปฏิทิน | MY LIFE TRACKER PRO" },
-      { property: "og:description", content: "ปฏิทินคะแนนรายวัน ดูวันที่ทำได้ดีและวันที่ควรปรับปรุงในแต่ละเดือน" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { title: tr("ปฏิทิน | MY LIFE TRACKER PRO") },
+      { name: "description", content: tr("ปฏิทินคะแนนรายวัน ดูวันที่ทำได้ดีและวันที่ควรปรับปรุงในแต่ละเดือน") },
+      { property: "og:title", content: tr("ปฏิทิน | MY LIFE TRACKER PRO") },
+      { property: "og:description", content: tr("ปฏิทินคะแนนรายวัน ดูวันที่ทำได้ดีและวันที่ควรปรับปรุงในแต่ละเดือน") },
     ],
   }),
   component: CalendarPage,
 });
 
 function CalendarPage() {
+  useLanguage();
   const { data, isLoading, error, refetch } = useTrackerData();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/calendar" });
@@ -64,7 +68,7 @@ function CalendarPage() {
       minYear: Math.min(minYear, t.y),
       maxYear: t.y,
     };
-  }, [data, search.y, search.m, search.habit]);
+  }, [data, search.y, search.m, search.habit, getLanguage()]);
 
   if (isLoading) return <PageLoading />;
   if (error || !data || !view) return <ErrorState error={error} onRetry={refetch} />;
@@ -75,8 +79,8 @@ function CalendarPage() {
   return (
     <div>
       <PageHeader
-        title="ปฏิทิน"
-        description={`${formatMonthYear(view.y, view.m)} · แตะวันที่เพื่อดูหรือแก้ไข`}
+        title={tr("ปฏิทิน")}
+        description={tr("{0} · แตะวันที่เพื่อดูหรือแก้ไข", [formatMonthYear(view.y, view.m)])}
         actions={
           <>
             <HabitFilter habits={data.habits} value={view.habitId ?? "all"} onChange={setHabit} />
@@ -86,10 +90,10 @@ function CalendarPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard emphasis label="เฉลี่ยเดือนนี้" value={formatPct(view.avg)} hint="เฉพาะวันที่บันทึก" icon={CalendarDays} />
-        <StatCard label="วันที่บันทึก" value={`${view.recorded} วัน`} hint="ในเดือนที่เลือก" icon={CalendarCheck2} />
-        <StatCard label="วันที่ทำครบทุกข้อ" value={`${view.perfect} วัน`} hint="ทุกกิจวัตรที่ตั้งไว้ถึงเป้า" icon={Trophy} />
-        <StatCard label="Streak สูงสุด" value={`${view.streak.longest} วัน`} hint={view.habitId ? "วันที่ทำครบ 100%" : `เกณฑ์ ≥${data.threshold}%`} icon={Flame} />
+        <StatCard emphasis label={tr("เฉลี่ยเดือนนี้")} value={formatPct(view.avg)} hint={tr("เฉพาะวันที่บันทึก")} icon={CalendarDays} />
+        <StatCard label={tr("วันที่บันทึก")} value={tr("{0} วัน", [view.recorded])} hint={tr("ในเดือนที่เลือก")} icon={CalendarCheck2} />
+        <StatCard label={tr("วันที่ทำครบทุกข้อ")} value={tr("{0} วัน", [view.perfect])} hint={tr("ทุกกิจวัตรที่ตั้งไว้ถึงเป้า")} icon={Trophy} />
+        <StatCard label={tr("Streak สูงสุด")} value={tr("{0} วัน", [view.streak.longest])} hint={view.habitId ? tr("วันที่ทำครบ 100%") : tr("เกณฑ์ ≥{0}%", [data.threshold])} icon={Flame} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -97,9 +101,9 @@ function CalendarPage() {
           <MonthCalendar year={view.y} month={view.m} stats={view.stats} today={data.today} onSelect={setSelected} weekStartsOn={data.weekStartsOn} />
           <ScoreLegend className="mt-4 md:hidden" />
         </Section>
-        <Section title="วันที่ทำได้ดีที่สุด" description="5 อันดับแรกของเดือน">
+        <Section title={tr("วันที่ทำได้ดีที่สุด")} description={tr("5 อันดับแรกของเดือน")}>
           {view.best.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">ยังไม่มีข้อมูลในเดือนนี้</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">{tr("ยังไม่มีข้อมูลในเดือนนี้", [])}</p>
           ) : (
             <ul className="space-y-2">
               {view.best.map((d) => (
@@ -107,7 +111,7 @@ function CalendarPage() {
                   <button type="button" onClick={() => setSelected(d.date)} className="flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted">
                     <span>
                       <span className="block font-medium">{formatThaiDate(d.date, { short: true })}</span>
-                      <span className="text-xs text-muted-foreground">สำเร็จ {d.completed}/{d.scheduled} · บันทึก {formatNumber(d.logged, 0)} รายการ</span>
+                      <span className="text-xs text-muted-foreground">{tr("สำเร็จ {0}/{1} · บันทึก {2} รายการ", [d.completed, d.scheduled, formatNumber(d.logged, 0)])}</span>
                     </span>
                     <ScorePill score={d.score} />
                   </button>

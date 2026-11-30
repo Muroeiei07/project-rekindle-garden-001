@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -28,7 +29,7 @@ export const qk = {
 export async function currentUserId(): Promise<string> {
   const { data } = await supabase.auth.getSession();
   const id = data.session?.user.id;
-  if (!id) throw new Error("ยังไม่ได้เข้าสู่ระบบ");
+  if (!id) throw new Error(tr("ยังไม่ได้เข้าสู่ระบบ"));
   return id;
 }
 
@@ -161,7 +162,7 @@ export function useTrackerData() {
       threshold: Number(p.data.success_threshold),
       weekStartsOn: (p.data.week_starts_on === 0 ? 0 : 1) as 0 | 1,
     };
-  }, [p.data, c.data, h.data, l.data]);
+  }, [p.data, c.data, h.data, l.data, getLanguage()]);
   const refetch = () => {
     p.refetch();
     c.refetch();
@@ -192,7 +193,7 @@ export function useSaveLog() {
         return [...rest, row].sort((a, b) => (a.log_date < b.log_date ? -1 : 1));
       });
     },
-    onError: (e: Error) => toast.error("บันทึกไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("บันทึกไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -213,7 +214,7 @@ export function useDeleteLog() {
         (old ?? []).filter((l) => !(l.habit_id === input.habit_id && l.log_date === input.log_date)),
       );
     },
-    onError: (e: Error) => toast.error("ลบไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("ลบไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -236,7 +237,7 @@ export function useSaveNote() {
       return data;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.notes }),
-    onError: (e: Error) => toast.error("บันทึกหมายเหตุไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("บันทึกหมายเหตุไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -255,7 +256,7 @@ export function useSaveHabit() {
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.habits }),
-    onError: (e: Error) => toast.error("บันทึกกิจวัตรไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("บันทึกกิจวัตรไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -271,7 +272,7 @@ export function useDeleteHabit() {
       qc.invalidateQueries({ queryKey: qk.logs });
       qc.invalidateQueries({ queryKey: qk.goals });
     },
-    onError: (e: Error) => toast.error("ลบกิจวัตรไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("ลบกิจวัตรไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -293,7 +294,7 @@ export function useReorderHabits() {
       });
     },
     onSettled: () => qc.invalidateQueries({ queryKey: qk.habits }),
-    onError: (e: Error) => toast.error("จัดลำดับไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("จัดลำดับไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -312,7 +313,7 @@ export function useSaveCategory() {
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.categories }),
-    onError: (e: Error) => toast.error("บันทึกหมวดหมู่ไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("บันทึกหมวดหมู่ไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -321,10 +322,10 @@ export function useDeleteCategory() {
   return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("categories").delete().eq("id", id);
-      if (error) throw new Error(error.message.includes("foreign key") ? "ยังมีกิจวัตรอยู่ในหมวดนี้ ย้ายกิจวัตรออกก่อน" : error.message);
+      if (error) throw new Error(error.message.includes("foreign key") ? tr("ยังมีกิจวัตรอยู่ในหมวดนี้ ย้ายกิจวัตรออกก่อน") : error.message);
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.categories }),
-    onError: (e: Error) => toast.error("ลบหมวดหมู่ไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("ลบหมวดหมู่ไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -338,9 +339,9 @@ export function useUpdateProfile() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.profile });
-      toast.success("บันทึกการตั้งค่าแล้ว");
+      toast.success(tr("บันทึกการตั้งค่าแล้ว"));
     },
-    onError: (e: Error) => toast.error("บันทึกไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("บันทึกไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -359,7 +360,7 @@ export function useSaveGoal() {
       }
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.goals }),
-    onError: (e: Error) => toast.error("บันทึกเป้าหมายไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("บันทึกเป้าหมายไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -374,7 +375,7 @@ export function useDeleteGoal() {
       qc.invalidateQueries({ queryKey: qk.goals });
       qc.invalidateQueries({ queryKey: qk.achievements });
     },
-    onError: (e: Error) => toast.error("ลบเป้าหมายไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("ลบเป้าหมายไม่สำเร็จ"), { description: e.message }),
   });
 }
 
@@ -408,6 +409,22 @@ export function useImportLogs() {
       return rows.length;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.logs }),
-    onError: (e: Error) => toast.error("นำเข้าไม่สำเร็จ", { description: e.message }),
+    onError: (e: Error) => toast.error(tr("นำเข้าไม่สำเร็จ"), { description: e.message }),
+  });
+}
+
+/** Applies schedule/category/archive changes to selected routines in one RLS-scoped update. */
+export function useBulkUpdateHabits() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ ids, patch }: { ids: string[]; patch: Pick<TablesUpdate<"habits">, "days_of_week" | "category_id" | "archived"> }) => {
+      if (!ids.length || !Object.keys(patch).length) return;
+      if (patch.days_of_week && (patch.days_of_week.length === 0 || patch.days_of_week.some((day) => !Number.isInteger(day) || day < 0 || day > 6))) throw new Error(tr("เลือกอย่างน้อย 1 วัน"));
+      const userId = await currentUserId();
+      const { error } = await supabase.from("habits").update(patch).eq("user_id", userId).in("id", ids);
+      fail(error);
+    },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: qk.habits }); toast.success(tr("บันทึกกิจวัตรที่เลือกแล้ว")); },
+    onError: (error: Error) => toast.error(tr("บันทึกกิจวัตรไม่สำเร็จ"), { description: error.message }),
   });
 }

@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -10,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { ThemeToggle } from "@/components/app/theme-toggle";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-tracker-data";
@@ -30,6 +32,7 @@ export const NAV = [
 const MOBILE_QUICK = ["/dashboard", "/tracker", "/calendar", "/statistics"];
 
 function Brand() {
+  useLanguage();
   return (
     <Link to="/dashboard" className="flex items-center gap-2.5">
       <span className="flex size-8 items-center justify-center rounded-lg bg-primary font-display text-sm font-bold text-primary-foreground">L</span>
@@ -42,6 +45,7 @@ function Brand() {
 }
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  useLanguage();
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav className="flex flex-col gap-0.5">
@@ -58,8 +62,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             )}
           >
             <n.icon className="size-4" />
-            <span className="flex-1">{n.th}</span>
-            <span className="text-[10px] opacity-60">{n.label}</span>
+            <span className="flex-1">{tr(n.th)}</span>
+            
           </Link>
         );
       })}
@@ -68,10 +72,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function UserMenu() {
+  useLanguage();
   const profile = useProfile();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const name = profile.data?.display_name ?? "ผู้ใช้";
+  const name = profile.data?.display_name ?? tr("ผู้ใช้");
   const signOut = async () => {
     await qc.cancelQueries();
     qc.clear();
@@ -81,7 +86,7 @@ function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full" aria-label="บัญชีผู้ใช้">
+        <Button variant="ghost" size="icon" className="rounded-full" aria-label={tr("บัญชีผู้ใช้")}>
           <Avatar className="size-8">
             {profile.data?.avatar_url && <AvatarImage src={profile.data.avatar_url} alt={name} />}
             <AvatarFallback className="bg-brand-soft text-xs text-brand-foreground">{name.slice(0, 1).toUpperCase()}</AvatarFallback>
@@ -92,17 +97,17 @@ function UserMenu() {
         <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link to="/settings"><Settings /> ตั้งค่า</Link>
+          <Link to="/settings"><Settings /> {tr("ตั้งค่า", [])}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={signOut}>
-          <LogOut /> ออกจากระบบ
-        </DropdownMenuItem>
+          <LogOut /> {tr("ออกจากระบบ", [])}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  useLanguage();
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
@@ -111,16 +116,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mb-6 px-2 pt-1"><Brand /></div>
         <NavList />
         <div className="mt-auto rounded-xl bg-brand-soft p-3 text-xs text-brand-foreground">
-          คะแนนเฉลี่ยคำนวณเฉพาะวันที่มีการบันทึกจริงเท่านั้น
-        </div>
+          {tr("คะแนนเฉลี่ยคำนวณเฉพาะวันที่มีการบันทึกจริงเท่านั้น", [])}</div>
       </aside>
       <div className="lg:pl-64">
         <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur md:px-6">
-          <Button variant="ghost" size="icon" className="lg:hidden" aria-label="เปิดเมนู" onClick={() => setOpen(true)}>
+          <Button variant="ghost" size="icon" className="lg:hidden" aria-label={tr("เปิดเมนู")} onClick={() => setOpen(true)}>
             <Menu />
           </Button>
           <div className="lg:hidden"><Brand /></div>
           <div className="ml-auto flex items-center gap-1">
+            <LanguageSwitcher />
             <ThemeToggle />
             <UserMenu />
           </div>
@@ -134,9 +139,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             {n.th}
           </Link>
         ))}
-        <button type="button" onClick={() => setOpen(true)} className="flex flex-col items-center gap-0.5 py-2 text-[10px] text-muted-foreground">
-          <Menu className="size-5" /> เมนูทั้งหมด
-        </button>
+        <Button variant="ghost" type="button" onClick={() => setOpen(true)} className="flex flex-col items-center gap-0.5 py-2 text-[10px] text-muted-foreground">
+          <Menu className="size-5" /> {tr("เมนูทั้งหมด", [])}</Button>
       </nav>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-72 bg-sidebar p-4">

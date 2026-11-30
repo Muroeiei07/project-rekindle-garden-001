@@ -19,3 +19,9 @@
 - [x] Audit every current page declaration, shared router, server entry, and sign-in guard; all 12 direct-route regression tests pass
 - [x] Check remaining live Vercel links: Dashboard and Tracker correctly lead signed-out visitors to sign-in, but Calendar, Yearly, Statistics, Report, Goals, Habits, and Settings return the app's 404 on direct entry and refresh; no browser runtime errors
 - [ ] Resolve the deployed route mismatch — blocked: the external Vercel deployment must be rebuilt from this project's latest source; access to its deployed commit and build settings is unavailable here, and signed-in Vercel behavior has not been tested
+
+## Languages and bulk selection
+
+- [ ] Translate all app UI into six languages, persist selection, and support Thai/Khmer fonts
+- [ ] Add select-all weekdays and routine selection with saved bulk schedule/category/archive actions
+- [ ] Test language persistence and signed-in bulk editing end to end

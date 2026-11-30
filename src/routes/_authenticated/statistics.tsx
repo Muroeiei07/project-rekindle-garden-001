@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { z } from "zod";
@@ -37,30 +38,33 @@ export const Route = createFileRoute("/_authenticated/statistics")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "สถิติและกราฟ | MY LIFE TRACKER PRO" },
-      { name: "description", content: "กราฟแนวโน้ม เปรียบเทียบรายสัปดาห์และรายเดือน และสถิติของแต่ละกิจวัตร" },
-      { property: "og:title", content: "สถิติและกราฟ | MY LIFE TRACKER PRO" },
-      { property: "og:description", content: "กราฟแนวโน้ม เปรียบเทียบรายสัปดาห์และรายเดือน และสถิติของแต่ละกิจวัตร" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { title: tr("สถิติและกราฟ | MY LIFE TRACKER PRO") },
+      { name: "description", content: tr("กราฟแนวโน้ม เปรียบเทียบรายสัปดาห์และรายเดือน และสถิติของแต่ละกิจวัตร") },
+      { property: "og:title", content: tr("สถิติและกราฟ | MY LIFE TRACKER PRO") },
+      { property: "og:description", content: tr("กราฟแนวโน้ม เปรียบเทียบรายสัปดาห์และรายเดือน และสถิติของแต่ละกิจวัตร") },
     ],
   }),
   component: StatisticsPage,
 });
 
 function Delta({ now, prev }: { now: number | null; prev: number | null }) {
-  if (now === null || prev === null) return <span className="text-muted-foreground">ไม่มีข้อมูลเทียบ</span>;
+  useLanguage();
+  if (now === null || prev === null) return <span className="text-muted-foreground">{tr("ไม่มีข้อมูลเทียบ", [])}</span>;
   const d = Math.round((now - prev) * 10) / 10;
   const up = d >= 0;
   return (
     <span className={cn("inline-flex items-center gap-0.5 font-medium", up ? "text-success" : "text-destructive")}>
       {up ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
-      {up ? "+" : ""}{formatNumber(d)} คะแนน
-    </span>
+      {tr("{0}{1} คะแนน", [up ? "+" : "", formatNumber(d)])}</span>
   );
 }
 
 const PIE_COLORS = ["var(--chart-1)", "var(--destructive)", "var(--muted)"];
 
 function StatisticsPage() {
+  useLanguage();
   const { data, isLoading, error, refetch } = useTrackerData();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/statistics" });
@@ -96,9 +100,9 @@ function StatisticsPage() {
       .map((h) => ({ h, s: habitStat(ctx, h.id, from, today, today) }));
     const focus = habitId ? perHabit.filter((x) => x.h.id === habitId) : perHabit;
     const pie = [
-      { name: "สำเร็จ", value: focus.reduce((a, x) => a + x.s.successDays, 0) },
-      { name: "ไม่ถึงเป้า", value: focus.reduce((a, x) => a + x.s.missedDays, 0) },
-      { name: "ไม่ได้บันทึก", value: focus.reduce((a, x) => a + x.s.unrecordedDays, 0) },
+      { name: tr("สำเร็จ"), value: focus.reduce((a, x) => a + x.s.successDays, 0) },
+      { name: tr("ไม่ถึงเป้า"), value: focus.reduce((a, x) => a + x.s.missedDays, 0) },
+      { name: tr("ไม่ได้บันทึก"), value: focus.reduce((a, x) => a + x.s.unrecordedDays, 0) },
     ];
 
     return {
@@ -110,26 +114,26 @@ function StatisticsPage() {
       thisWeek, lastWeek, thisMonth, lastMonth,
       insights: buildInsights(ctx, habits, today),
     };
-  }, [data, search.habit, range]);
+  }, [data, search.habit, range, getLanguage()]);
 
   if (isLoading) return <PageLoading />;
   if (error || !data || !view) return <ErrorState error={error} onRetry={refetch} />;
 
   const noData = view.recorded === 0;
-  const slopeText = view.slope === null ? "ข้อมูลยังไม่พอ" : view.slope > 0.05 ? "แนวโน้มดีขึ้น" : view.slope < -0.05 ? "แนวโน้มลดลง" : "ค่อนข้างคงที่";
+  const slopeText = view.slope === null ? tr("ข้อมูลยังไม่พอ") : view.slope > 0.05 ? tr("แนวโน้มดีขึ้น") : view.slope < -0.05 ? tr("แนวโน้มลดลง") : tr("ค่อนข้างคงที่");
 
   return (
     <div>
       <PageHeader
-        title="สถิติและกราฟ"
-        description="วิเคราะห์จากวันที่บันทึกจริงเท่านั้น วันที่ไม่ได้บันทึกไม่ถูกนับเป็น 0"
+        title={tr("สถิติและกราฟ")}
+        description={tr("วิเคราะห์จากวันที่บันทึกจริงเท่านั้น วันที่ไม่ได้บันทึกไม่ถูกนับเป็น 0")}
         actions={
           <>
             <HabitFilter habits={data.habits} value={view.habitId ?? "all"} onChange={(v) => navigate({ search: (p) => ({ ...p, habit: v === "all" ? undefined : v }) })} />
             <Select value={range} onValueChange={(v) => navigate({ search: (p) => ({ ...p, range: v as RangeKey }) })}>
-              <SelectTrigger className="w-[9.5rem]" aria-label="ช่วงเวลา"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-[9.5rem]" aria-label={tr("ช่วงเวลา")}><SelectValue /></SelectTrigger>
               <SelectContent>
-                {(Object.keys(RANGES) as RangeKey[]).map((k) => <SelectItem key={k} value={k}>{RANGES[k]}</SelectItem>)}
+                {(Object.keys(RANGES) as RangeKey[]).map((k) => <SelectItem key={k} value={k}>{tr(RANGES[k])}</SelectItem>)}
               </SelectContent>
             </Select>
           </>
@@ -137,26 +141,26 @@ function StatisticsPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard emphasis label="คะแนนเฉลี่ย" value={formatPct(view.avg)} hint={RANGES[range]} icon={Percent} />
-        <StatCard label="วันที่บันทึก" value={`${view.recorded} วัน`} hint={RANGES[range]} icon={CalendarCheck2} />
-        <StatCard label="Streak" value={`${view.streak.current} วัน`} hint={`สูงสุด ${view.streak.longest} วัน`} icon={Flame} />
-        <StatCard label="แนวโน้ม" value={<span className="text-lg">{slopeText}</span>} hint={view.slope === null ? "บันทึกอย่างน้อย 3 วัน" : `${view.slope >= 0 ? "+" : ""}${formatNumber(view.slope, 2)} คะแนน/วัน`} icon={Activity} />
+        <StatCard emphasis label={tr("คะแนนเฉลี่ย")} value={formatPct(view.avg)} hint={tr(RANGES[range])} icon={Percent} />
+        <StatCard label={tr("วันที่บันทึก")} value={tr("{0} วัน", [view.recorded])} hint={tr(RANGES[range])} icon={CalendarCheck2} />
+        <StatCard label={tr("Streak")} value={tr("{0} วัน", [view.streak.current])} hint={tr("สูงสุด {0} วัน", [view.streak.longest])} icon={Flame} />
+        <StatCard label={tr("แนวโน้ม")} value={<span className="text-lg">{slopeText}</span>} hint={view.slope === null ? tr("บันทึกอย่างน้อย 3 วัน") : tr("{0}{1} คะแนน/วัน", [view.slope >= 0 ? "+" : "", formatNumber(view.slope, 2)])} icon={Activity} />
       </div>
 
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         <div className="surface-card p-4">
-          <p className="text-xs text-muted-foreground">สัปดาห์นี้ เทียบ สัปดาห์ก่อน</p>
+          <p className="text-xs text-muted-foreground">{tr("สัปดาห์นี้ เทียบ สัปดาห์ก่อน", [])}</p>
           <p className="mt-1 font-display text-2xl font-semibold">{formatPct(view.thisWeek)} <span className="text-base font-normal text-muted-foreground">/ {formatPct(view.lastWeek)}</span></p>
           <p className="mt-1 text-xs"><Delta now={view.thisWeek} prev={view.lastWeek} /></p>
         </div>
         <div className="surface-card p-4">
-          <p className="text-xs text-muted-foreground">เดือนนี้ เทียบ เดือนก่อน</p>
+          <p className="text-xs text-muted-foreground">{tr("เดือนนี้ เทียบ เดือนก่อน", [])}</p>
           <p className="mt-1 font-display text-2xl font-semibold">{formatPct(view.thisMonth)} <span className="text-base font-normal text-muted-foreground">/ {formatPct(view.lastMonth)}</span></p>
           <p className="mt-1 text-xs"><Delta now={view.thisMonth} prev={view.lastMonth} /></p>
         </div>
       </div>
 
-      <Section className="mt-6" title="คะแนนรายวัน" description="เส้นประคือค่าเฉลี่ยเคลื่อนที่ 7 วัน">
+      <Section className="mt-6" title={tr("คะแนนรายวัน")} description={tr("เส้นประคือค่าเฉลี่ยเคลื่อนที่ 7 วัน")}>
         {noData ? <ChartEmpty /> : (
           <div className="h-72">
             <ResponsiveContainer>
@@ -165,8 +169,8 @@ function StatisticsPage() {
                 <XAxis dataKey="label" {...axisProps} minTickGap={24} />
                 <YAxis domain={[0, 100]} {...axisProps} />
                 <Tooltip content={<ChartTip labelFormatter={(_, p) => formatThaiDate(String(p?.["date"]))} />} />
-                <Line type="monotone" dataKey="score" name="คะแนน" stroke="var(--chart-1)" strokeWidth={2} connectNulls={false} dot={view.daily.length <= 45 ? { r: 2.5 } : false} />
-                <Line type="monotone" dataKey="ma" name="เฉลี่ย 7 วัน" stroke="var(--chart-2)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} connectNulls />
+                <Line type="monotone" dataKey="score" name={tr("คะแนน")} stroke="var(--chart-1)" strokeWidth={2} connectNulls={false} dot={view.daily.length <= 45 ? { r: 2.5 } : false} />
+                <Line type="monotone" dataKey="ma" name={tr("เฉลี่ย 7 วัน")} stroke="var(--chart-2)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -174,7 +178,7 @@ function StatisticsPage() {
       </Section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Section title="เฉลี่ยรายสัปดาห์">
+        <Section title={tr("เฉลี่ยรายสัปดาห์")}>
           {noData ? <ChartEmpty /> : (
             <div className="h-60">
               <ResponsiveContainer>
@@ -182,14 +186,14 @@ function StatisticsPage() {
                   <CartesianGrid {...gridProps} />
                   <XAxis dataKey="label" {...axisProps} minTickGap={16} />
                   <YAxis domain={[0, 100]} {...axisProps} />
-                  <Tooltip cursor={{ fill: "var(--muted)" }} content={<ChartTip labelFormatter={(_, p) => `สัปดาห์ของ ${formatThaiDate(String(p?.["key"]))}`} />} />
-                  <Bar dataKey="avg" name="คะแนนเฉลี่ย" fill="var(--chart-1)" radius={[5, 5, 0, 0]} />
+                  <Tooltip cursor={{ fill: "var(--muted)" }} content={<ChartTip labelFormatter={(_, p) => tr("สัปดาห์ของ {0}", [formatThaiDate(String(p?.["key"]))])} />} />
+                  <Bar dataKey="avg" name={tr("คะแนนเฉลี่ย")} fill="var(--chart-1)" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
         </Section>
-        <Section title="ผลลัพธ์ตามวัน" description={view.habitId ? "ของกิจวัตรที่เลือก" : "รวมทุกกิจวัตร"}>
+        <Section title={tr("ผลลัพธ์ตามวัน")} description={view.habitId ? tr("ของกิจวัตรที่เลือก") : tr("รวมทุกกิจวัตร")}>
           {view.pie.every((p) => p.value === 0) ? <ChartEmpty /> : (
             <div className="h-60">
               <ResponsiveContainer>
@@ -197,7 +201,7 @@ function StatisticsPage() {
                   <Pie data={view.pie} dataKey="value" nameKey="name" innerRadius="55%" outerRadius="85%" paddingAngle={2}>
                     {view.pie.map((_, i) => <Cell key={i} fill={PIE_COLORS[i]} />)}
                   </Pie>
-                  <Tooltip content={<ChartTip suffix=" วัน" />} />
+                  <Tooltip content={<ChartTip suffix={tr(" วัน")} />} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -208,14 +212,14 @@ function StatisticsPage() {
             ))}
           </div>
         </Section>
-        <Section title="สมดุลแต่ละหมวด" description="คะแนนเฉลี่ยของหมวดในช่วงที่เลือก">
-          {view.radar.length < 3 || noData ? <ChartEmpty text="ต้องมีอย่างน้อย 3 หมวดที่มีข้อมูล" /> : (
+        <Section title={tr("สมดุลแต่ละหมวด")} description={tr("คะแนนเฉลี่ยของหมวดในช่วงที่เลือก")}>
+          {view.radar.length < 3 || noData ? <ChartEmpty text={tr("ต้องมีอย่างน้อย 3 หมวดที่มีข้อมูล")} /> : (
             <div className="h-60">
               <ResponsiveContainer>
                 <RadarChart data={view.radar} outerRadius="72%">
                   <PolarGrid stroke="var(--border)" />
                   <PolarAngleAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
-                  <Radar dataKey="avg" name="คะแนนเฉลี่ย" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.35} />
+                  <Radar dataKey="avg" name={tr("คะแนนเฉลี่ย")} stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.35} />
                   <Tooltip content={<ChartTip />} />
                 </RadarChart>
               </ResponsiveContainer>
@@ -225,16 +229,16 @@ function StatisticsPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        <Section className="lg:col-span-3" title="สถิติแต่ละกิจวัตร" description="ความสม่ำเสมอ = วันที่สำเร็จ ÷ วันที่บันทึก">
+        <Section className="lg:col-span-3" title={tr("สถิติแต่ละกิจวัตร")} description={tr("ความสม่ำเสมอ = วันที่สำเร็จ ÷ วันที่บันทึก")}>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>กิจวัตร</TableHead>
-                  <TableHead className="text-right">เฉลี่ย</TableHead>
-                  <TableHead className="text-right">บันทึก</TableHead>
-                  <TableHead className="text-right">สม่ำเสมอ</TableHead>
-                  <TableHead className="text-right">Streak</TableHead>
+                  <TableHead>{tr("กิจวัตร", [])}</TableHead>
+                  <TableHead className="text-right">{tr("เฉลี่ย", [])}</TableHead>
+                  <TableHead className="text-right">{tr("บันทึก", [])}</TableHead>
+                  <TableHead className="text-right">{tr("สม่ำเสมอ", [])}</TableHead>
+                  <TableHead className="text-right">{tr("Streak", [])}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -256,7 +260,7 @@ function StatisticsPage() {
             </Table>
           </div>
         </Section>
-        <Section className="lg:col-span-2" title="บทวิเคราะห์" description={RULES_NOTE}>
+        <Section className="lg:col-span-2" title={tr("บทวิเคราะห์")} description={tr(RULES_NOTE)}>
           <InsightsList insights={view.insights} />
         </Section>
       </div>

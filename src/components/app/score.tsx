@@ -1,3 +1,4 @@
+import { translate as tr, useLanguage, getLanguage } from "@/i18n";
 import { scoreLevel, type ScoreLevel } from "@/lib/scoring";
 import { formatNumber } from "@/lib/habit-meta";
 import { cn } from "@/lib/utils";
@@ -19,12 +20,13 @@ export const LEVEL_LABEL: Record<ScoreLevel, string> = {
 };
 
 export function ScoreLegend({ className }: { className?: string }) {
+  useLanguage();
   return (
     <div className={cn("flex flex-wrap items-center gap-3 text-xs text-muted-foreground", className)}>
       {(["excellent", "good", "mid", "low", "none"] as ScoreLevel[]).map((l) => (
         <span key={l} className="flex items-center gap-1.5">
           <span className={cn("size-3 rounded-[4px]", LEVEL_BG[l])} />
-          {LEVEL_LABEL[l]}
+          {tr(LEVEL_LABEL[l])}
         </span>
       ))}
     </div>
@@ -32,6 +34,7 @@ export function ScoreLegend({ className }: { className?: string }) {
 }
 
 export function ScorePill({ score, className }: { score: number | null; className?: string }) {
+  useLanguage();
   const level = scoreLevel(score);
   return (
     <span className={cn("inline-flex min-w-12 justify-center rounded-full px-2 py-0.5 text-xs font-semibold", LEVEL_BG[level], className)}>
@@ -41,6 +44,7 @@ export function ScorePill({ score, className }: { score: number | null; classNam
 }
 
 export function ScoreRing({ score, size = 132, label }: { score: number | null; size?: number; label?: string }) {
+  useLanguage();
   const stroke = 11;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -64,7 +68,7 @@ export function ScoreRing({ score, size = 132, label }: { score: number | null; 
       </svg>
       <div className="absolute flex flex-col items-center">
         <span className="font-display text-3xl font-semibold">{score === null ? "–" : `${formatNumber(score, 0)}`}</span>
-        <span className="text-[11px] text-muted-foreground">{label ?? (score === null ? "ยังไม่บันทึก" : "คะแนน")}</span>
+        <span className="text-[11px] text-muted-foreground">{label ?? (score === null ? tr("ยังไม่บันทึก") : tr("คะแนน"))}</span>
       </div>
     </div>
   );
